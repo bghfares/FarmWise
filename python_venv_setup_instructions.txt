@@ -1,0 +1,33 @@
+Steps to fix Python PATH and create/activate virtual environment in PowerShell:
+
+1. Verify Python installation and PATH:
+   - Open a new PowerShell window.
+   - Run: where python
+   - If no path is shown, Python is not in PATH.
+
+2. Add Python to PATH (if missing):
+   - Find your Python installation directory (e.g., C:\\Users\\YourUser\\AppData\\Local\\Programs\\Python\\Python39\\).
+   - Open "Edit the system environment variables" from Start menu.
+   - Click "Environment Variables".
+   - Under "System variables", select "Path" and click "Edit".
+   - Click "New" and add the Python installation path.
+   - Also add the Scripts folder inside Python directory (e.g., C:\\Users\\YourUser\\AppData\\Local\\Programs\\Python\\Python39\\Scripts\\).
+   - Click OK to save and close all dialogs.
+   - Restart PowerShell and run: python --version
+
+3. Create a new virtual environment:
+   - Navigate to your project directory.
+   - Run: python -m venv venv
+
+4. Activate the virtual environment:
+   - Run: .\\venv\\Scripts\\Activate.ps1
+   - Your prompt should change indicating the environment is active.
+
+5. Use existing virtual environment "flask_env":
+   - Run: .\\flask_env\\Scripts\\Activate.ps1
+
+6. If you get an execution policy error when activating:
+   - Run: Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+   - Then try activating again.
+
+This should help you fix the Python command recognition issue and manage virtual environments in PowerShell.

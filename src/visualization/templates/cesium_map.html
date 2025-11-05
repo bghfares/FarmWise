@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Interactive - Santé des Cultures</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <style>
+        #cesiumContainer {
+            width: 100%;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div id="cesiumContainer"></div>
+    <script>
+        // Assigner le token Cesium transmis par Flask
+        Cesium.Ion.defaultAccessToken = "{{ cesium_token }}";
+
+        // Initialisation de la carte CesiumJS
+        const viewer = new Cesium.Viewer('cesiumContainer', {
+            terrainProvider: Cesium.createWorldTerrain(),
+            sceneModePicker: false,
+            timeline: false,
+            animation: false
+        });
+
+        // Limiter le zoom minimum et maximum pour éviter les crashs
+        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 500;
+        viewer.scene.screenSpaceCameraController.maximumZoomDistance = 20000000;
+
+        // Désactiver les fonctionnalités inutiles pour réduire la charge
+        viewer.scene.globe.depthTestAgainstTerrain = true;
+        viewer.scene.fog.enabled = false;
+        viewer.scene.skyAtmosphere.show = false;
+
+        // Ajouter des logs pour déboguer les événements de la caméra
+        viewer.camera.changed.addEventListener(() => {
+            console.log('Position de la caméra :', viewer.camera.positionCartographic);
+        });
+
+        // Définir les limites géographiques du fichier NDVI
+        const ndviBounds = {
+            west: 7.5,
+            south: 30.0,
+            east: 12.0,
+            north: 37.5
+        };
+
+        // Ajouter un rectangle pour visualiser les limites sur la carte
+        viewer.entities.add(
+            new Cesium.Entity({
+                rectangle: {
+                    coordinates: Cesium.Rectangle.fromDegrees(
+                        ndviBounds.west,
+                        ndviBounds.south,
+                        ndviBounds.east,
+                        ndviBounds.north
+                    ),
+                    material: Cesium.Color.RED.withAlpha(0.3),
+                    outline: true,
+                    outlineColor: Cesium.Color.RED
+                }
+            })
+        );
+
+        // Centrer la carte sur la Tunisie par défaut
+        const tunisiaRectangle = Cesium.Rectangle.fromDegrees(7.5, 30.0, 12.0, 37.5);
+        viewer.camera.setView({
+            destination: tunisiaRectangle
+        });
+
+        // Ajouter une vérification de secours pour pickPosition
+        viewer.screenSpaceEventHandler.setInputAction(function (click) {
+            const pickedPosition = viewer.scene.pickPosition(click.position);
+
+            if (Cesium.defined(pickedPosition)) {
+                const cartographic = Cesium.Cartographic.fromCartesian(pickedPosition);
+                const latitude = Cesium.Math.toDegrees(cartographic.latitude);
+                const longitude = Cesium.Math.toDegrees(cartographic.longitude);
+
+                console.log(`Latitude: ${latitude}, Longitude: ${longitude}`);
+
+                // Vérifier si les coordonnées sont dans les limites
+                if (
+                    longitude >= ndviBounds.west &&
+                    longitude <= ndviBounds.east &&
+                    latitude >= ndviBounds.south &&
+                    latitude <= ndviBounds.north
+                ) {
+                    // Envoyer les coordonnées au backend Flask
+                    fetch('/get-ndvi-data', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ latitude, longitude }),
+                    })
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Erreur lors de la récupération des données NDVI');
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log('Données NDVI:', data);
+                            if (data.anomalies) {
+                                alert(`Anomalies détectées : ${data.anomalies}`);
+                            } else {
+                                alert('Aucune anomalie détectée.');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Erreur:', error);
+                            alert('Erreur lors de la récupération des données NDVI.');
+                        });
+                } else {
+                    alert('Les coordonnées sélectionnées sont en dehors de la zone couverte par le fichier NDVI.');
+                }
+            } else {
+                console.warn('pickPosition a échoué. Vérifiez si le terrain est chargé ou si le clic est valide.');
+                alert('Impossible de récupérer les coordonnées. Assurez-vous que le terrain est chargé et réessayez.');
+            }
+        }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+    </script>
+</body>
+</html>

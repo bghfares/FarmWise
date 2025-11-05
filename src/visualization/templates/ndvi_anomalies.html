@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+    <header class="dashboard-header">
+        <h1>Carte des Anomalies NDVI</h1>
+    </header>
+    <section class="menu-container">
+        <p>Voici la carte des anomalies détectées dans les données NDVI :</p>
+        <img src="/static/images/ndvi_anomalies_map.png" alt="Carte des Anomalies NDVI" style="max-width: 100%; height: auto;" />
+    </section>
+    <section class="menu-container">
+        <a href="/" class="btn-feature"><i class="fas fa-arrow-left"></i>Retour au menu principal</a>
+    </section>
+</div>
+{% endblock %}

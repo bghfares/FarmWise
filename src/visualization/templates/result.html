@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+{% extends 'base.html' %}
+
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+<style>
+    .result-container {
+        margin-left: 320px; /* Match sidebar width */
+        padding: 3rem;
+        max-width: 800px;
+        background: rgba(30, 30, 30, 0.9);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        margin-top: 2rem;
+    }
+
+    .result-container h1 {
+        color: #2ecc71;
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        text-shadow: 0 0 20px rgba(46,204,113,0.3);
+    }
+
+    .result-text {
+        background: rgba(255,255,255,0.05);
+        padding: 2rem;
+        border-radius: 10px;
+        margin-bottom: 2rem;
+        border-left: 4px solid #2ecc71;
+    }
+
+    .result-text p {
+        font-size: 1.2rem;
+        margin: 0.5rem 0;
+        color: #f8f9fa;
+    }
+
+    .result-text p:first-child {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .btn-primary {
+        background-color: #2ecc71;
+        border: none;
+        padding: 0.75rem 2rem;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 300px;
+        margin: 1rem auto;
+        display: block;
+        text-align: center;
+    }
+
+    .btn-primary:hover {
+        background-color: #27ae60;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46,204,113,0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .result-container {
+            margin-left: 1rem;
+            margin-right: 1rem;
+            padding: 2rem;
+        }
+        
+        .result-container h1 {
+            font-size: 2rem;
+        }
+        
+        .result-text p {
+            font-size: 1.1rem;
+        }
+    }
+</style>
+
+<div class="result-container">
+    <h1>Prediction Result</h1>
+    <div class="result-text">
+    {% if result.get("error") %}
+        <p>❌ Error</p>
+        <p><strong>{{ result["error"] }}</strong></p>
+    {% elif result.get("crop") %}
+        <p>🌱 Recommended Crop</p>
+        <p>The best crop to cultivate is: <strong>{{ result["crop"] }}</strong></p>
+    {% elif result.get("plant_disease") %}
+        <p>🌿 Plant Disease Prediction</p>
+        <p>The predicted plant disease is: <strong>{{ result["plant_disease"] }}</strong></p>
+    {% elif result.get("need_irrigation") == 1 %}
+        <p>🚰 Irrigation Needed</p>
+        <p>The conditions indicate that your crops need water.</p>
+    {% else %}
+        <p>🌱 No Irrigation Needed</p>
+        <p>Current conditions are optimal for your crops.</p>
+    {% endif %}
+</div>
+
+    <a href="/" class="btn btn-primary">
+        <i class="fas fa-calculator"></i> New Prediction
+    </a>
+</div>
+{% endblock %}

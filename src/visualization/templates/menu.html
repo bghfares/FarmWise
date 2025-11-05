@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+{% extends 'base.html' %}
+
+{% block title %}AgriSense - Smart Dashboard{% endblock %}
+
+{% block content %}
+   
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+        <div class="dashboard-header">
+            <h1>Real-time farm monitoring and analytics dashboard</h1>
+            <p></p>
+        </div>
+
+        <!-- Agriculture News Section -->
+        <div class="news-section">
+            <h2>Latest Agriculture News</h2>
+            <!-- Subscribe button at the top of news section -->
+            <button id="subscribe-top-btn" class="btn btn-primary mb-3" aria-label="Subscribe to all news" tabindex="0">Subscribe to All News</button>
+            <div class="news-container" id="news-container">
+                <!-- News cards will be loaded here by JavaScript -->
+                <div class="loading-news">Loading news...</div>
+            </div>
+        </div>
+        
+        <div class="status-cards">
+            <div class="status-card">
+                <h3 class="card-title">Crop Health</h3>
+                <p>82% Healthy</p>
+                <div class="progress mt-3" style="height: 6px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: 82%"></div>
+                </div>
+            </div>
+            <div class="status-card">
+                <h3 class="card-title">Soil Moisture</h3>
+                <p>Optimal Level</p>
+                <div class="progress mt-3" style="height: 6px;">
+                    <div class="progress-bar bg-info" role="progressbar" style="width: 65%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Crop Health Map Link -->
+        <div class="navigation-link mt-4">
+            <a href="/crop-health-map" class="btn btn-primary">View Crop Health Map</a>
+        </div>
+
+        <!-- New News Trends Link -->
+        <div class="navigation-link mt-4">
+            <a href="/news-trends" class="btn btn-secondary">Tendances des Actualités Agricoles</a>
+        </div>
+    </main>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/api/news')
+            .then(response => response.json())
+            .then(news => {
+                console.log('Fetched news:', news);
+                const container = document.getElementById('news-container');
+                
+                if (news.length === 0) {
+                    container.innerHTML = '<div class="no-news">No news available at the moment</div>';
+                    return;
+                }
+                
+                container.innerHTML = news.filter(item => item.topic_id && item.topic_id.trim() !== '').map(item => `
+                    <div class="status-card news-card ${item.source.toLowerCase().replace(' ', '-')}" tabindex="0" aria-label="News item: ${item.title}" data-topic-id="${item.topic_id}">
+                        <h3 class="card-title"><a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.title}</a></h3>
+                        <p class="news-summary">${item.summary}</p>
+                        <div class="news-meta mt-3">
+                            <span class="news-source">
+                                <i class="source-icon ${item.source === 'FAO News' ? 'fao-icon' : 'agrimaroc-icon'}"></i>
+                                ${item.source}
+                            </span>
+                            <span class="news-date">${new Date(item.date).toLocaleDateString('fr-FR')}</span>
+                            <!-- Subscribe icon/button next to each news block -->
+                            <button class="subscribe-news-btn" aria-label="Subscribe to this news topic" tabindex="0" style="margin-left: 10px;">&#128276;</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Add event listeners to subscribe buttons next to news
+                document.querySelectorAll('.subscribe-news-btn').forEach((btn) => {
+                    btn.addEventListener('click', (event) => {
+                        const newsCard = event.target.closest('.news-card');
+                        const topicId = newsCard ? newsCard.getAttribute('data-topic-id') : null;
+                        if (!topicId || topicId.trim() === '') {
+                            alert('Topic ID not found for this article. Subscription cancelled.');
+                            return;
+                        }
+                        const email = prompt('Please enter your email to subscribe:');
+                        if (!email) {
+                            alert('Subscription cancelled: Email is required.');
+                            return;
+                        }
+                        subscribeToTopic(email, topicId);
+                    });
+                });
+            })
+            .catch(error => {
+                console.error('Error loading news:', error);
+                document.getElementById('news-container').innerHTML = 
+                    '<div class="error-news">Failed to load news. Please try again later.</div>';
+            });
+
+        // Subscribe button at top of news section (subscribe to all news)
+        const subscribeTopBtn = document.getElementById('subscribe-top-btn');
+        subscribeTopBtn.addEventListener('click', () => {
+            const email = prompt('Please enter your email to subscribe to all news:');
+            if (!email) {
+                alert('Subscription cancelled: Email is required.');
+                return;
+            }
+            // Send subscription with no topic_id to get all news
+            subscribeToTopic(email, null);
+        });
+        
+        // Function to call subscribe API
+        function subscribeToTopic(email, topic_id) {
+            // Validation de l'email
+            if (!validateEmail(email)) {
+                alert('Veuillez entrer une adresse email valide');
+                return;
+            }
+
+            const bodyData = topic_id ? { email: email, topic_id: topic_id } : { email: email };
+            
+            // Afficher un indicateur de chargement
+            const loadingMessage = topic_id ? 
+                'Abonnement en cours...' : 
+                'Abonnement aux actualités en cours...';
+            
+            const notification = showNotification(loadingMessage);
+
+            fetch('/api/subscribe', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(bodyData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Erreur réseau');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.error) {
+                    showNotification('Échec de l\'abonnement: ' + data.error, 'error');
+                } else {
+                    showNotification('Abonnement réussi! Mots-clés: ' + 
+                        (data.keywords ? data.keywords.join(', ') : 'N/A'), 'success');
+                    
+                    // Mettre à jour visuellement le bouton
+                    updateSubscribeButton(topic_id);
+                }
+            })
+            .catch(error => {
+                showNotification('Échec de l\'abonnement. Veuillez réessayer.', 'error');
+                console.error('Erreur d\'abonnement:', error);
+            })
+            .finally(() => {
+                // Nettoyer la notification de chargement
+                if (notification) {
+                    notification.remove();
+                }
+            });
+        }
+
+        // Fonction de validation d'email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Fonction pour afficher les notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Auto-suppression après 3 secondes
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+            
+            return notification;
+        }
+
+        // Fonction pour mettre à jour visuellement le bouton
+        function updateSubscribeButton(topic_id) {
+            if (topic_id) {
+                const button = document.querySelector(`[data-topic-id="${topic_id}"] .subscribe-news-btn`);
+                if (button) {
+                    button.classList.add('subscribed');
+                    button.setAttribute('title', 'Abonné');
+                }
+            }
+        }
+
+    });
+    </script>
+{% endblock %}
+
+<nav>
+    <ul class="nav">
+        <li class="nav-item">
+            <a class="nav-link" href="/">Accueil</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/crop-health-map">Carte de Santé des Cultures</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/news-trends">Tendances des Actualités Agricoles</a>
+        </li>
+    </ul>
+</nav>

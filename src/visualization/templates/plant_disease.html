@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plant Disease Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        .form-container {
+            margin-left: 350px; /* Adjusted to match sidebar width */
+            padding: 2rem;
+            max-width: 800px;
+        }
+        
+        .form-control {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            background-color: #444;
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 0.25rem rgba(46, 204, 113, 0.25);
+        }
+        
+        .form-control.is-invalid {
+            border-color: #dc3545;
+        }
+        
+        .btn-primary {
+            background-color: #2ecc71;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+        .result-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin-top: 20px;
+        }
+        .result-section h2 {
+            color: #276749;
+            margin-bottom: 10px;
+        }
+        .result-section img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .result-section p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .result-section a {
+            color: #2c7a7b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .result-section a:hover {
+            text-decoration: underline;
+        }
+        /* Override default file input button text */
+        input[type="file"]::file-selector-button {
+            content: "Choose File";
+        }
+    </style>
+</head>
+<body>
+    {% include 'sidebar.html' %}
+    
+    <div class="form-container">
+        <h1 class="mb-4">Plant Disease Prediction</h1>
+        
+        <form action="{{ url_for('plant_disease_predict') }}" method="post" enctype="multipart/form-data" onsubmit="validateForm(event)">
+            <div class="form-group mb-4">
+                <label for="file" class="form-label">
+                    <i class="fas fa-upload me-2"></i>Upload an Image of the Plant
+                </label>
+                <input type="file" name="file" accept=".png, .jpg, .jpeg" required class="form-control form-control-lg" id="file" />
+                <div class="invalid-feedback">
+                    Please upload a valid image file.
+                </div>
+            </div>
+            
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calculator me-2"></i>Predict
+                </button>
+            </div>
+        </form>
+
+        {% if result %}
+        <div class="result-section" role="region" aria-live="polite" aria-atomic="true">
+            <h2>🦠 Detected Disease: {{ result.title }}</h2>
+            <img src="{{ result.image_url }}" alt="Image of detected disease" />
+            <p><strong>Description:</strong> {{ result.description }}</p>
+            <p><strong>Prevention:</strong> {{ result.prevent }}</p>
+
+            <h3>🧪 Recommended Supplement: {{ result.supplement_name }}</h3>
+            <img src="{{ result.supplement_image_url }}" alt="Image of {{ result.supplement_name }}" />
+            <p><a href="{{ result.supplement_buy_link }}" target="_blank" rel="noopener noreferrer">🔗 Buy Link</a></p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function validateForm(event) {
+            const fileInput = document.getElementById('file');
+            if (!fileInput.value) {
+                fileInput.classList.add('is-invalid');
+                event.preventDefault();
+                alert('Please upload an image file.');
+            } else {
+                fileInput.classList.remove('is-invalid');
+            }
+        }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

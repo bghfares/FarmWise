@@ -1,0 +1,13 @@
+name: tensorflow_env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - pandas
+  - scikit-learn
+  - jupyter
+  - pip
+  - pip:
+      - tensorflow
+      - torch

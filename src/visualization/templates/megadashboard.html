@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agrisense - MegaDashboard</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+                Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            display: flex;
+            min-height: 100vh;
+        }
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #059669;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .logo img {
+            height: 40px;
+            margin-right: 0.75rem;
+        }
+        .app-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        nav button {
+            background-color: #10b981;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        nav button:hover {
+            background-color: #059669;
+        }
+        .container {
+            display: flex;
+            flex: 1;
+            margin-top: 60px;
+            width: 100%;
+        }
+        {% raw %}
+        /* Sidebar styles assumed from sidebar.html */
+        {% endraw %}
+        main {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background-color: #000000;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: #ffffff;
+        }
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .package-card {
+            background-color: #111111;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(255,255,255,0.1);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: box-shadow 0.3s ease;
+            color: #e5e7eb;
+        }
+        .package-card:hover {
+            box-shadow: 0 4px 8px rgba(255,255,255,0.2);
+        }
+        .package-header {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #34d399;
+            margin-bottom: 0.75rem;
+        }
+        .package-features {
+            flex-grow: 1;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+        .package-price {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+        .pay-button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            align-self: flex-start;
+        }
+        .pay-button:hover {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        
+        <div class="logo" onclick="location.href='/'">
+            <div class="app-name">Agrisense</div>
+        </div>
+        <nav>
+            <button onclick="location.href='/register'">Register</button>
+        </nav>
+    </header>
+    <div class="container">
+    
+        <main>
+            <h1>Subscription Packages</h1>
+            <div class="packages-grid" style="grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
+                <div class="package-card">
+                    <div class="package-header">Farmers - Basic Pack</div>
+                    <div class="package-features">Fire detection, Smart irrigation alerts, Basic crop prediction</div>
+                    <div class="package-price">50 TND / month</div>
+                    <button class="pay-button" onclick="document.getElementById('payment-modal').style.display='block'">Pay</button>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">Farmers - Advanced Pack</div>
+                    <div class="package-features">All Basic features + Yield forecasting, Disease detection</div>
+                    <div class="package-price">120 TND / month</div>
+                    <button class="pay-button" onclick="document.getElementById('payment-modal').style.display='block'">Pay</button>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">Farmers - Premium Pack</div>
+                    <div class="package-features">All Advanced features + Custom AI models, Farm analytics dashboard</div>
+                    <div class="package-price">250 TND / month</div>
+                    <button class="pay-button" onclick="document.getElementById('payment-modal').style.display='block'">Pay</button>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">Research Institutions - Research Pack</div>
+                    <div class="package-features">Access to full dataset, Advanced AI tools, Customizable models</div>
+                    <div class="package-price">500 TND / month</div>
+                    <button class="pay-button" onclick="document.getElementById('payment-modal').style.display='block'">Pay</button>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">Agri-food SMEs (B2B) - Business Pack</div>
+                    <div class="package-features">Fire detection for supply chains, Smart resource optimization, Demand prediction</div>
+                    <div class="package-price">700 TND / month</div>
+                    <button class="pay-button" onclick="document.getElementById('payment-modal').style.display='block'">Pay</button>
+                </div>
+                <div class="package-card">
+                    <div class="package-header">Government - Public Sector Pack</div>
+                    <div class="package-features">Nationwide crop monitoring, Disaster response, Large-scale analytics</div>
+                    <div class="package-price">Negotiable (starting from 1000 TND)</div>
+                    <button class="pay-button" onclick="document.getElementById('payment-modal').style.display='block'">Pay</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1100;">
+        <div style="background-color: #111111; padding: 2rem; border-radius: 0.5rem; width: 320px; margin: auto; color: white; position: relative;">
+            <h2 style="margin-top: 0; margin-bottom: 1rem;">Payment Method</h2>
+            <form>
+                <label for="card-number" style="display:block; margin-bottom: 0.5rem;">Credit Card Number</label>
+                <input type="text" id="card-number" name="card-number" placeholder="1234 5678 9012 3456" style="width: 100%; padding: 0.5rem; border-radius: 0.375rem; border: none; margin-bottom: 1rem;" />
+                <label for="expiry-date" style="display:block; margin-bottom: 0.5rem;">Expiry Date</label>
+                <input type="text" id="expiry-date" name="expiry-date" placeholder="MM/YY" style="width: 100%; padding: 0.5rem; border-radius: 0.375rem; border: none; margin-bottom: 1rem;" />
+                <label for="cvv" style="display:block; margin-bottom: 0.5rem;">CVV</label>
+                <input type="text" id="cvv" name="cvv" placeholder="123" style="width: 100%; padding: 0.5rem; border-radius: 0.375rem; border: none; margin-bottom: 1rem;" />
+                <button type="button" onclick="window.location.href='/register'" style="background-color: #059669; border: none; padding: 0.5rem 1rem; border-radius: 0.375rem; cursor: pointer; color: white; margin-right: 0.5rem;">Confirm Payment</button>
+                <button type="button" onclick="document.getElementById('payment-modal').style.display='none'" style="background-color: #6b7280; border: none; padding: 0.5rem 1rem; border-radius: 0.375rem; cursor: pointer; color: white;">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

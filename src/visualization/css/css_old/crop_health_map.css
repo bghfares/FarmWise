@@ -1,0 +1,42 @@
+/* Styles for Crop Health Map Page */
+#map-container {
+    text-align: center;
+    margin: 2rem 0; /* Add margin for spacing */
+}
+
+#health-map {
+    max-width: 100%; /* Ensure the image is responsive */
+    height: auto; /* Maintain aspect ratio */
+    border: 2px solid #3498db; /* Add a border for visibility */
+    border-radius: 8px; /* Rounded corners */
+}
+
+#refresh-btn {
+    margin-top: 20px; /* Space above the button */
+    padding: 10px 20px; /* Padding for the button */
+    background-color: #3498db; /* Button color */
+    color: white; /* Text color */
+    border: none; /* Remove border */
+    border-radius: 5px; /* Rounded corners */
+    cursor: pointer; /* Pointer cursor on hover */
+}
+
+#refresh-btn:hover {
+    background-color: #2980b9; /* Darker shade on hover */
+}
+
+/* Media Queries for Responsiveness */
+@media (max-width: 768px) {
+    #map-container {
+        margin: 1rem 0; /* Reduce margin on smaller screens */
+    }
+
+    #refresh-btn {
+        width: 100%; /* Full width button on small screens */
+    }
+}
+
+/* Accessibility Enhancements */
+#refresh-btn:focus {
+    outline: 2px solid #2980b9; /* Outline for keyboard navigation */
+}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container" style="margin-left: 350px; padding: 2rem; max-width: 800px;">
+    <h1 class="mb-4">Fire Detection Control Panel</h1>
+    <div id="status" class="mb-4 text-lg">Status: <span id="status-text" class="font-semibold">Unknown</span></div>
+    <div class="space-x-4 mb-4">
+        <button id="start-btn" class="btn btn-primary" aria-label="Start Fire Detection" tabindex="0">Start Detection</button>
+        <button id="stop-btn" class="btn btn-danger" aria-label="Stop Fire Detection" tabindex="0">Stop Detection</button>
+    </div>
+    <div id="message" class="mt-4 text-danger mb-4"></div>
+</div>
+
+<style>
+    .form-control {
+        background-color: #333;
+        border: 1px solid #444;
+        color: #fff;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        background-color: #444;
+        border-color: #2ecc71;
+        box-shadow: 0 0 0 0.25rem rgba(46, 204, 113, 0.25);
+    }
+    
+    .form-control.is-invalid {
+        border-color: #dc3545;
+    }
+    
+    .btn-primary {
+        background-color: #2ecc71;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background-color: #27ae60;
+        transform: translateY(-2px);
+    }
+</style>
+
+<script>
+    async function fetchStatus() {
+        try {
+            const response = await fetch('/api/fire-detection/status');
+            const data = await response.json();
+            const statusText = document.getElementById('status-text');
+            const messageDiv = document.getElementById('message');
+            if (data.running) {
+                statusText.textContent = data.fire_detected ? 'Running - Fire Detected!' : 'Running - No Fire';
+                statusText.className = data.fire_detected ? 'font-semibold text-danger' : 'font-semibold text-success';
+            } else {
+                statusText.textContent = 'Stopped';
+                statusText.className = 'font-semibold text-secondary';
+            }
+            messageDiv.textContent = '';
+        } catch (error) {
+            console.error('Error fetching status:', error);
+            document.getElementById('message').textContent = 'Error fetching status.';
+        }
+    }
+
+    document.getElementById('start-btn').addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/fire-detection/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+            const data = await response.json();
+            if (response.ok) {
+                document.getElementById('message').textContent = data.message;
+            } else {
+                document.getElementById('message').textContent = data.message || 'Failed to start detection.';
+            }
+            fetchStatus();
+        } catch (error) {
+            console.error('Error starting detection:', error);
+            document.getElementById('message').textContent = 'Error starting detection.';
+        }
+    });
+
+    document.getElementById('stop-btn').addEventListener('click', async () => {
+        try {
+            const response = await fetch('/api/fire-detection/stop', { method: 'POST' });
+            const data = await response.json();
+            if (response.ok) {
+                document.getElementById('message').textContent = data.message;
+            } else {
+                document.getElementById('message').textContent = data.message || 'Failed to stop detection.';
+            }
+            fetchStatus();
+        } catch (error) {
+            console.error('Error stopping detection:', error);
+            document.getElementById('message').textContent = 'Error stopping detection.';
+        }
+    });
+
+    // Poll status every 5 seconds
+    fetchStatus();
+    setInterval(fetchStatus, 5000);
+</script>
+{% endblock %}

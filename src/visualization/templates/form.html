@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agricultural Irrigation Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .form-container {
+            margin-left: 350px; /* Adjusted to match sidebar width */
+            padding: 2rem;
+            max-width: 800px;
+        }
+        
+        .form-control {
+            background-color: #333;
+            border: 1px solid #444;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            background-color: #444;
+            border-color: #2ecc71;
+            box-shadow: 0 0 0 0.25rem rgba(46, 204, 113, 0.25);
+        }
+        
+        .form-control.is-invalid {
+            border-color: #dc3545;
+        }
+        
+        .btn-primary {
+            background-color: #2ecc71;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    {% include 'sidebar.html' %}
+    
+    <div class="form-container">
+        <h1 class="mb-4">Agricultural Irrigation Prediction</h1>
+        
+        <form action="/predict" method="post" onsubmit="validateForm(event)">
+            <!-- Soil Moisture -->
+            <div class="form-group mb-4">
+                <label for="soil_moisture" class="form-label">
+                    <i class="fas fa-tint me-2"></i>Soil Moisture (%)
+                </label>
+                <input class="form-control form-control-lg" 
+                       id="soil_moisture" name="soil_moisture" required>
+                <div class="invalid-feedback">
+                    Please provide valid soil moisture data.
+                </div>
+            </div>
+            
+            <!-- Soil Temperature -->
+            <div class="form-group mb-4">
+                <label for="soil_temperature" class="form-label">
+                    <i class="fas fa-thermometer-half me-2"></i>Soil Temperature (°C)
+                </label>
+                <input class="form-control form-control-lg" 
+                       id="soil_temperature" name="temperature" required>
+                <div class="invalid-feedback">
+                    Please provide valid soil temperature data.
+                </div>
+            </div>
+            
+            <!-- pH Level -->
+            <div class="form-group mb-4">
+                <label for="ph_level" class="form-label">
+                    <i class="fas fa-water me-2"></i>pH Level
+                </label>
+                <input  class="form-control form-control-lg" 
+                       id="ph_level" name="ph_level" required min="0" max="14">
+                <div class="invalid-feedback">
+                    Please provide valid pH level (0-14).
+                </div>
+            </div>
+
+            <!-- Additional Fields for Random Forest Model -->
+            <div class="form-group mb-4">
+                <label for="soil_humidity" class="form-label">
+                    <i class="fas fa-humidity me-2"></i>Soil Humidity (%)
+                </label>
+                <input  class="form-control form-control-lg" 
+                       id="soil_humidity" name="soil_humidity" required>
+            </div>
+
+            <div class="form-group mb-4">
+                <label for="air_temperature" class="form-label">
+                    <i class="fas fa-temperature-low me-2"></i>Air Temperature (°C)
+                </label>
+                <input  class="form-control form-control-lg" 
+                       id="air_temperature" name="air_temperature" required>
+            </div>
+
+            <div class="form-group mb-4">
+                <label for="wind_speed" class="form-label">
+                    <i class="fas fa-wind me-2"></i>Wind Speed (km/h)
+                </label>
+                <input  class="form-control form-control-lg" 
+                       id="wind_speed" name="wind_speed" required>
+            </div>
+
+            <div class="form-group mb-4">
+                <label for="solar_radiation" class="form-label">
+                    <i class="fas fa-sun me-2"></i>Solar Radiation (W/m²)
+                </label>
+                <input class="form-control form-control-lg" 
+                       id="solar_radiation" name="solar_radiation" required>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-calculator me-2"></i>Predict Irrigation Needs
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function validateForm(event) {
+            const inputs = document.querySelectorAll('.form-control');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                if (!input.value || isNaN(input.value)) {
+                    input.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            });
+
+            if (!isValid) {
+                event.preventDefault();
+                alert('Please fill in all fields correctly.');
+            }
+        }
+
+        // Real-time validation
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('input', () => {
+                if (input.value && !isNaN(input.value)) {
+                    input.classList.remove('is-invalid');
+                }
+            });
+            
+            input.addEventListener('blur', () => {
+                if (!input.value || isNaN(input.value)) {
+                    input.classList.add('is-invalid');
+                }
+            });
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
